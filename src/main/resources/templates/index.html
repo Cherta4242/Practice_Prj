@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+    <h1>JJW Bank</h1>
+    <hr>
+
+    
+    <div id="noLogin">
+        <a href="/loginForm">로그인 페이지</a><br>
+        <a href="/registForm">회원가입 페이지</a><br>
+    </div>
+
+    
+    <div id="yesLogin" style="display:none;">
+    	<button id="depositPage1">입금하기</button><br>
+    	<button id="transferPage">송금하기</button><br>
+        <button onclick="logout()">로그아웃</button><br>
+    </div>
+
+    <script>
+        const token = localStorage.getItem("Authorization");
+		
+        if(token){
+            // 로그인 상태
+            document.getElementById("noLogin").style.display = "none";
+            document.getElementById("yesLogin").style.display = "block";
+        } else {
+            // 로그인 아닌 상태
+            document.getElementById("noLogin").style.display = "block";
+            document.getElementById("yesLogin").style.display = "none";
+        }
+
+        // 로그아웃
+        function logout(){
+            localStorage.removeItem("Authorization");
+            location.href = "/";
+        }
+        
+        // 입금페이지로 갈 거.
+	    document.querySelector("#depositPage1").addEventListener('click',deposit2);
+	    function deposit2(){
+		    fetch('/api/deposit',{
+		    	method:'post',
+		    	headers:{
+					"Authorization": "Bearer " + localStorage.getItem("Authorization")
+		    	}
+		    })
+		    .then(res => res.text())
+		    .then(data =>{
+		    	if(data){
+		    		location.href="/depositPage"
+		    	}
+		    })	    	
+	    }
+    
+        
+        // 송금페이지 이동.
+	    document.querySelector("#transferPage").addEventListener('click',transferPage);
+	    function transferPage(){
+		    fetch('/api/transfer',{
+		    	method:'post',
+		    	headers:{
+					"Authorization": "Bearer " + localStorage.getItem("Authorization")
+		    	}
+		    })
+		    .then(res => res.text())
+		    .then(data =>{
+		    	if(data){
+		    		location.href="/transferPage"
+		    	}
+		    })	    	
+	    }
+    
+        
+    </script>
+</body>
+</html>

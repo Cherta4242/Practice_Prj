@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>송금하기</title>
+</head>
+<body>
+	<h1>송금</h1>
+	<a href="/">뒤로가기</a>
+	<hr>
+	
+	<!-- 
+	1. 테이블 수정 -> 일단 테이블을 두개로 분리할 필요가 있다. 이유로는 나도 몰라. 그냥 그 편이 더 보기 좋음.
+	2. 입금 페이지와 마찬가지로 토큰 검사하고, 토큰 시간 지나면 다시 로그인.
+	3. 계좌번호로 이리저리 돈을 옮겨야함. 즉 계좌번호를 자동으로 생성할 수 있어야 한다는 것.
+	4. 송금 페이지에는 어떤 것들을 출력할 것인가. 일단 자기 계좌번호. 보낼 계좌번호 입력 칸. 내 잔액(?). 메세지로그....는 아직 필요 없고. 보낼 금액 입력 칸. 이정도?
+	5. 만약 내가 보낼 금액이 내가 가진 금액보다 적을 시 메세지 출력. 이건 js에서 처리하면 되겠고....
+	
+	
+	• Member: id, username, password, role(ENUM)
+	• Account: id, accountNumber(Unique), balance, member_id(FK)
+	• Transaction: id, sender_account, receiver_account, amount, type(DEPOSIT/TRANSFER), createdAt
+	
+	그냥 처음부터 테이블 다 만들걸... 뭣하러 테스트해본다고 간단한것만 넣어서는...
+	
+	 -->
+	
+	<div>
+		<p><span id="nickname"></span>님의 계좌: <span id="sender"></span></p>
+		받으실 분의 계좌: <input type="text" id="receiver"><br>
+		송금할 금액: <input type="text" id="inmoney"/><br>
+		<p>현재 소지금: <span id="money"></span>원</p>
+	</div>
+	<hr>
+	<button onclick="transfering()">송금하기</button>
+	
+	
+	
+	<script>
+	    // 썼던거 수정해서 한 번 더 사용
+	    window.onload = function() {
+	        loadMyInfo();
+	    };
+	    
+	    function loadMyInfo() {
+	    	const token = localStorage.getItem("token") || localStorage.getItem("Authorization");
+	    	
+	        if (!token) {
+	            alert("로그인이 필요합니다.");
+	            location.href = "/loginForm";
+	            return;
+	        }
+	        
+	        fetch("/api/showitp", {
+	            method: "GET",
+	            headers: {
+	                "Authorization": "Bearer " + token
+	            }
+	        })
+	        .then(res => {
+	            // 401이면 로그인 폼 보내기
+	            if (res.status === 401) {
+	                localStorage.removeItem("Authorization");
+	                alert("세션이 만료되었습니다. 다시 로그인해주세요.");
+	                location.href = "/loginForm";
+	                return;
+	            }
+	            
+	            if(!res.ok) throw new Error("정보를 불러오지 못했습니다.");
+	            
+	            return res.json();
+	        })
+	        .then(data => {
+	            document.getElementById("nickname").innerText = data.nickname;
+	            document.getElementById("money").innerText = data.money.toLocaleString();
+	        })
+	        .catch(err => console.error("정보 불러오기 실패:", err));
+	    }
+	    
+	    
+	    // 송금
+	    
+	</script>
+	
+</body>
+</html>

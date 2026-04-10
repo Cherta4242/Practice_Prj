@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dao.IMemberDao">
+	<!-- 회원 등록 용도 -->
+	<insert id="insert">
+		INSERT INTO bms_member VALUES(bms_member_seq.NEXTVAL, #{username}, #{password}, #{nickname}, 'ROLE_MEMBER', 0)
+	</insert>
+	<!-- 로그인 용도 -->
+	<select id="getmember" resultType="com.example.dto.MemberDto">
+		SELECT * FROM bms_member WHERE username = #{username}
+	</select>
+	
+	<!-- 입금 용도 -->
+	<update id="deposit">
+		UPDATE bms_member SET money = money + #{money} WHERE username = #{username}
+	</update>
+	
+</mapper>

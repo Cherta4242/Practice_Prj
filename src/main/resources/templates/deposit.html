@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>입금 화면</title>
+</head>
+<body>
+
+
+
+    <h1>입금</h1>
+    <a href="/">뒤로가기</a>
+    <hr>
+    <div>
+        <p>아이디: <span id="username"></span></p>
+        <p>이름: <span id="nickname"></span>님!</p>
+        <p>권한: <span id="role"></span></p>
+        <p>잔액: <span id="money"></span>원</p>
+    </div>
+    <hr>
+    <input type="text" id="inmoney" placeholder="입금할 금액을 입력하세요."/><br>
+    <button onclick="depositing()">입금하기</button>
+    
+    
+    
+    
+    <script>
+        // 페이지 접속하면 정보 출력
+        window.onload = function() {
+            loadMyInfo();
+        };
+        
+        function loadMyInfo() {
+            // 토큰 뽑아와주고(초반에 실수해서 token이라는 이름도 추가.)
+        	const token = localStorage.getItem("token") || localStorage.getItem("Authorization");
+            
+            
+            if (!token) {
+                alert("로그인이 필요합니다.");
+                location.href = "/loginForm";
+                return;
+            }
+            
+            fetch("/api/showitp", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            })
+            .then(res => {
+                // 401이면 로그인 폼 보내기
+                if (res.status === 401) {
+                    localStorage.removeItem("Authorization");
+                    alert("세션이 만료되었습니다. 다시 로그인해주세요.");
+                    location.href = "/loginForm";
+                    return;
+                }
+                
+                if(!res.ok) throw new Error("정보를 불러오지 못했습니다.");
+                
+                return res.json();
+            })
+            .then(data => {
+                document.getElementById("username").innerText = data.username;
+                document.getElementById("nickname").innerText = data.nickname;
+                document.getElementById("role").innerText = data.role;
+                document.getElementById("money").innerText = data.money.toLocaleString();
+            })
+            .catch(err => console.error("정보 불러오기 실패:", err));
+        }
+        
+        // 입금
+        function depositing() {
+        	// 마찬가지
+            const token = localStorage.getItem("token") || localStorage.getItem("Authorization");
+            const moneyValue = document.getElementById("inmoney").value;
+
+            if(!moneyValue) {
+                alert("금액을 입력해주세요.");
+                return;
+            }
+
+            const data = {
+                money: Number(moneyValue)
+            };
+
+            fetch("/api/deposit", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify(data)
+            })
+            .then(res => {
+                if (res.status === 401) {
+                    localStorage.removeItem("Authorization");
+                    alert("세션이 만료되었습니다. 다시 로그인해주세요.");
+                    location.href = "/loginForm";
+                    return;
+                }
+                return res.text();
+            })
+            .then(result => {
+                if(result === "입금성공") {
+                    alert("입금이 완료되었습니다!");
+                    loadMyInfo();
+                    document.getElementById("inmoney").value = "";
+                } else {
+                    alert("실패: " + result);
+                }
+            })
+            .catch(err => {
+                console.error("오류:", err);
+                alert("서버 통신 오류가 발생했습니다.");
+            });
+        }
+    </script>
+</body>
+</html>

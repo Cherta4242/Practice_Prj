@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>회원가입 페이지</title>
+</head>
+<body>
+	<h1>회원가입</h1>
+    <a href="/">뒤로가기</a>
+	<hr>
+	
+	<input type="text" id="username" placeholder="아이디">
+	<input type="password" id="password" placeholder="비밀번호">
+	<input type="text" id="nickname" placeholder="닉네임">
+	<button onclick="regist()">회원가입</button>
+	
+	<script>
+		function regist() {
+		    const data = {
+		        username: document.getElementById("username").value,
+		        password: document.getElementById("password").value,
+		        nickname: document.getElementById("nickname").value
+		    };
+		
+		    fetch("/regist", {
+		        method: "POST",
+		        headers: {
+		            "Content-Type": "application/json"
+		        },
+		        body: JSON.stringify(data)
+		    })
+		    .then(res => res.json())
+		    .then(result => {
+		        alert(result.msg);
+		        location.href="/loginForm";
+		    });
+		}
+</script>
+	
+</body>
+</html>

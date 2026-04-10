@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>로그인 페이지</title>
+</head>
+<body>
+	<h1>로그인 페이지</h1>
+    <a href="/">뒤로가기</a>
+	<hr>
+	
+	<input type="text" id="username" placeholder="아이디 입력해주세요"/><br>
+	<input type="password" id="password" placeholder="비밀번호 입력해주세요"/><br>
+	<button onclick="login()">로그인</button>
+	
+	
+	
+	<script>
+		
+		function login(){
+			const data = {
+					username: document.getElementById("username").value,
+					password: document.getElementById("password").value
+			}
+
+			fetch("/login", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify(data)
+			})
+			.then(res => res.json())
+			.then(result =>{
+				if(result.token){
+					alert(result.loginmsg);
+					localStorage.setItem("Authorization", result.token);
+					console.log("토큰 저장 완");
+					
+					location.href="/";
+				}else{
+					alert(result.loginmsg);
+				}
+				
+			});
+		}
+		
+		
+	</script>
+</body>
+</html>
